@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>午后茶歇 · 设置</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <section>
+    <header><div class="caption">SANDRONE <i></i> ATELIER</div>
+    <h1>午后茶歇</h1></header>
+    <div class="title"><h2>选择要调整的应用</h2><button id="detect">重新检测</button></div>
+    <div class="choice">
+      <div class="row">
+        <label><input id="dsh" type="checkbox"><img src="icons/dsh.svg" alt=""><span>DeepSeek Harness<small id="dshInfo">正在检测…</small></span></label>
+        <button data-pick="dsh">选择程序</button><button data-preview="dsh">预览</button>
+      </div>
+      <div class="row">
+        <label><input id="codex" type="checkbox"><img src="icons/codex.svg" alt=""><span>Codex<small id="codexInfo">正在检测…</small></span></label>
+        <button data-pick="codex">选择程序</button><button data-preview="codex">预览</button>
+      </div>
+    </div>
+    <h2>DSH 首页问候</h2>
+    <div class="fields">
+      <label>怎么称呼你<input type="text" id="name" maxlength="12" placeholder="留空不显示" autocomplete="off" spellcheck="false"></label>
+      <label>欢迎语<input type="text" id="greeting" maxlength="20" placeholder="留空按时段问候" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p role="status" aria-live="polite" id="status">首次应用或还原前，请先从系统托盘退出 DSH。</p>
+    <footer><button id="undo" disabled>一键还原</button><button id="apply" disabled>一键应用</button></footer>
+  </section>
+  <aside>
+    <div class="art"></div>
+    <div class="letter">
+      <div class="caption">✧　茶 会 邀 请 函　✧</div>
+      <strong id="sample"></strong>
+      <div class="ornament"><i></i>✦<i></i></div>
+      <p>茶刚泡好，给你留了位置。</p>
+    </div>
+  </aside>
+</main>
+<script src="settings.js"></script>
+</body></html>

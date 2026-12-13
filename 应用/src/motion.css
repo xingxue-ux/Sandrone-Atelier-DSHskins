@@ -1,0 +1,103 @@
+/* All movement is local to the SVG. The portrait has independent ink, cover, eyelid, reflected light and silk layers. */
+svg{background:#fffcf5;--accent:#892B39;--pace:1;--turn:360deg}
+svg.dsh{background:#f9fbfe;--turn:-360deg;--accent:#325f9b}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes settle{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes turn{to{transform:rotate(var(--turn))}}
+@keyframes wobble{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}
+@keyframes turnKey{0%,18%{transform:rotate(-72deg) translateY(6px);opacity:0}34%{opacity:1}70%{opacity:1;transform:rotate(90deg) translateY(2px)}92%,100%{opacity:0;transform:rotate(180deg) translateY(6px)}}
+@keyframes expand{0%{transform:scale(.56);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slide{0%,25%{transform:translate(421px,226px) scale(1.68)}100%{transform:none}}
+@keyframes ringout{0%{opacity:0;transform:scale(.76) rotate(-52deg)}32%,54%{opacity:.72}100%{opacity:0;transform:scale(1.24) rotate(18deg)}}
+@keyframes pen{0%{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes erase{to{opacity:0}}
+@keyframes upwards{0%{opacity:0;transform:translateY(12px);stroke-dashoffset:1}26%{opacity:.6}75%{opacity:.35}100%{opacity:0;transform:translateY(-38px);stroke-dashoffset:-.8}}
+@keyframes glint{0%,100%{opacity:.17;transform:scale(.5)}50%{opacity:.96;transform:scale(1.14)}}
+@keyframes confetti{0%{opacity:0;transform:translate(0,25px) rotate(-17deg)}45%{opacity:.83}100%{opacity:0;transform:translate(17px,-58px) rotate(63deg)}}
+@keyframes open{0%,45%{opacity:1}45.1%,76%{opacity:0}76.1%,77.4%{opacity:1}77.5%,100%{opacity:0}}
+@keyframes mid{0%,44.9%{opacity:0}45%,46.8%{opacity:1}47%,75.1%{opacity:0}75.2%,76%{opacity:1}76.1%,77.4%{opacity:0}77.5%,78.5%{opacity:1}78.6%,100%{opacity:0}}
+@keyframes gaze{0%,47%,75%,78.5%{opacity:0}52%,80%{opacity:1}68%,95%{opacity:.35}100%{opacity:.86}}
+@keyframes fabric{0%,100%{transform:rotate(-1deg)}45%{transform:rotate(1.85deg)}}
+@keyframes blueOrbit{0%,22%{transform:rotate(-30deg);opacity:0}38%{opacity:.8}71%{opacity:.3}100%{transform:rotate(81deg);opacity:0}}
+@keyframes gleam{0%,22%{opacity:0;transform:scale(.3)}44%{opacity:.86}85%,100%{opacity:0;transform:scale(1.65)}}
+@keyframes flash{0%{opacity:0;transform:scale(.14)}28%{opacity:.9}100%{opacity:0;transform:scale(1.7)}}
+#porcelain{animation:appear 1.55s ease both}
+.cw,.ccw,.slow,.slower,.rim{animation:turn 35s linear infinite}
+.ccw{animation-duration:21s;animation-direction:reverse}
+.slow{animation-duration:105s}.slower{animation-duration:135s;animation-direction:reverse}.rim{animation-duration:24s}
+.pendulum{animation:wobble 3.6s ease-in-out infinite}
+.flight{animation:slide 2.18s cubic-bezier(.67,0,.15,1) both}
+.arrive{animation:expand .48s cubic-bezier(.1,.5,.28,1) both}
+.orbits{animation:ringout 1.76s ease-in-out both}
+.unwind{animation:turnKey 1.56s ease-in-out both}
+.wake{animation:flash 1.4s .28s ease-out both}
+.dsh .springs{animation:blueOrbit 2.45s .81s ease both}
+.springs{animation:blueOrbit 2.3s .91s reverse ease-out both}
+.inkline{stroke-dasharray:1 1;animation:pen 1.22s 1.05s ease-in-out both}
+.inkline:nth-child(2){animation-delay:1.18s}.inkline:nth-child(3){animation-delay:1.06s}.inkline:nth-child(4){animation-delay:1.33s}.inkline:nth-child(5){animation-delay:1.26s}
+.traces{animation:erase .64s 2.49s linear both}
+.figure{animation:appear 1.13s 1.99s ease-in-out both}
+.ribbons{transform-origin:1110px 497px;animation:appear .94s 2.15s ease both,fabric 4s ease-in-out infinite}
+.vapours{animation:appear 1s 1.88s both}
+.vapour{stroke-dasharray:1 1;animation:upwards 3.75s 2.11s ease-in-out infinite both}
+.s1 .vapour{animation-delay:2.65s;animation-duration:3.9s}.s2 .vapour{animation-delay:3.42s;animation-duration:4.3s}
+.pin{animation:glint 2s 2.75s ease-in-out infinite both}
+.eyesClosed{animation:open 7s linear both}
+.half{animation:mid 7s linear both}
+.lightEyes{animation:gaze 7s linear both}
+.saucer{animation:appear 1.35s 2.34s ease-in-out alternate infinite}
+.speck{animation:confetti 4s ease-in-out both infinite}
+.sp1{animation-delay:1.5s}.sp2{animation-delay:.9s;animation-duration:5s}.sp3{animation-delay:2s}.sp4{animation-delay:.48s}
+.inscription{animation:settle .86s 2.16s both}
+.wordmark{animation:settle 1.06s 2.45s both}
+.signature{animation:settle 1s 2.97s both}
+.hands{animation:appear 1.35s 1.64s both}
+@media (prefers-reduced-motion:reduce){
+ *{animation:none!important}
+ .traces,.orbits,.unwind,.half,.eyesClosed,.wake,.springs{opacity:0}
+ .vapour{opacity:.36}
+}
+.tealight{animation:flash 1.55s 1.8s both}
+.etched{stroke-dasharray:1 1;animation:pen 1.23s 1.23s ease-in-out both}
+.fineInk{animation:appear .55s 1.16s ease both,erase .37s 2.19s ease-out forwards}
+@media(prefers-reduced-motion:reduce){.tealight,.fineInk{opacity:0}}
+
+
+/* Only #preview asks for the long drawing sequence. Live clients start in
+   parallel, so even a single painted frame must show the complete portrait. */
+@keyframes awake{
+  0%,4%{opacity:1}4.1%,77%{opacity:0}77.1%,78.3%{opacity:1}78.4%,100%{opacity:0}
+}
+@keyframes eyelid{
+  0%,4%{opacity:0}4.1%,6%{opacity:1}6.1%,76%{opacity:0}76.1%,77%{opacity:1}
+  77.1%,78.3%{opacity:0}78.4%,79.6%{opacity:1}79.7%,99%{opacity:0}99.1%,100%{opacity:1}
+}
+@keyframes catchLight{
+  0%,6%,76%,80%,99%,100%{opacity:0}10%,85%{opacity:1}45%,54%{opacity:.28}
+}
+@keyframes illuminate{
+  from{opacity:.76}to{opacity:1}
+}
+@keyframes brassWheel{
+  0%{transform:rotate(-20deg) scale(.48);opacity:.16}
+  44%{opacity:.36}
+  100%{transform:rotate(25deg) scale(.68);opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  svg:not(:has(#preview:target)) :is(#porcelain,.flight,.arrive,.hands,.inscription,.wordmark,.vapours){animation:none}
+  svg:not(:has(#preview:target)) :is(.traces,.unwind,.wake){display:none}
+  svg:not(:has(#preview:target)) .figure{animation:none}
+  svg:not(:has(#preview:target)) .ribbons{animation:fabric 4s ease-in-out infinite}
+  svg:not(:has(#preview:target)) .signature{animation:illuminate .5s ease-out both}
+  svg:not(:has(#preview:target)) .orbits{animation:brassWheel 1.57s ease-out both}
+  svg:not(:has(#preview:target)) .springs{animation-delay:-.5s}
+  svg:not(:has(#preview:target)) .tealight{animation-delay:.12s}
+  svg:not(:has(#preview:target)) .saucer{animation-delay:-.15s}
+  svg:not(:has(#preview:target)) .vapour{animation-delay:-1.3s}
+  svg:not(:has(#preview:target)) .s1 .vapour{animation-delay:-.8s}
+  svg:not(:has(#preview:target)) .s2 .vapour{animation-delay:-.45s}
+  svg:not(:has(#preview:target)) .pin{animation-delay:0s}
+  svg:not(:has(#preview:target)) .eyesClosed{animation:awake 5.35s linear infinite}
+  svg:not(:has(#preview:target)) .half{animation:eyelid 5.35s linear infinite}
+  svg:not(:has(#preview:target)) .lightEyes{animation:catchLight 5.35s linear infinite}
+}

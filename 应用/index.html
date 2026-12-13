@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>午后茶歇 · 桑多涅</title>
+<link rel="icon" href="icons/codex.svg">
+<link rel="stylesheet" href="theme.css?v=tea4">
+</head>
+<body>
+<main id="stage" hidden>
+  <div class="rail"></div>
+  <div id="film">
+    <img id="poster" alt="桑多涅的午后茶歇" fetchpriority="high">
+    <div id="fallback" hidden></div>
+    <aside id="remark" aria-label="桑多涅的茶会闲谈" aria-live="off" hidden>
+      <svg class="porcelain" aria-hidden="true" viewBox="0 0 220 100" preserveAspectRatio="none">
+        <path d="M20 1H187Q206 1 206 20V55Q207 66 219 74Q211 75 206 72V80Q206 99 187 99H20Q1 99 1 80V20Q1 1 20 1Z"/>
+      </svg>
+      <div class="speaker" aria-hidden="true"><i></i>桑多涅<i></i></div>
+      <div id="dialogue"></div>
+    </aside>
+    <section class="clockline" aria-label="应用启动状态" hidden>
+      <span id="label" role="status" aria-live="polite">正在启动应用</span>
+      <div class="track" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </div>
+    </section>
+    <section id="alert" hidden>
+      <div id="reason" role="alert"></div>
+      <button id="retry" type="button">重新打开</button>
+    </section>
+  </div>
+  <nav id="bar" hidden aria-label="动画窗口">
+    <button id="minimize" type="button" aria-label="最小化动画" title="最小化动画">
+      <svg viewBox="0 0 24 24"><path d="M4 12H20"/></svg>
+    </button>
+    <button id="dismiss" type="button" aria-label="关闭动画" title="关闭动画 · Esc" aria-keyshortcuts="Escape">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </nav>
+  <nav id="demo" hidden aria-label="动画预览">
+    <button id="replay" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>重播
+    </button>
+    <button id="other" type="button"></button>
+  </nav>
+</main>
+<script src="main.js?v=tea4"></script>
+</body>
+</html>
