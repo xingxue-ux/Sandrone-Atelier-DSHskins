@@ -85,6 +85,9 @@ window.__ModuleLoader__.load({
       '--dsw-alias-button-primary-dimmed':   pair('#F2E7E4', '#4A393E'),
       '--dsw-alias-button-floating-fill':    pair('#FFFEFB', '#393037'),
       '--dsw-alias-button-floating-hover':   pair('#F5EFE6', '#46383E'),
+      // DSH 0.3 renamed the chat-bubble CSS module. The alias token still
+      // reaches it, so the tea tint no longer depends on the old bubble class.
+      '--dsw-specific-bubble':               pair('#F5EDE7', '#3E3233'),
       '--dsw-alias-interactive-bg-hover':    pair('#BA883F14', '#F6CC8821'),
       '--dsw-alias-interactive-bg-active':   pair('#BA883F26', '#F6CC8830'),
       '--dsw-alias-interactive-bg-hover-accent': pair('#BA883F33', '#F6CC883B'),

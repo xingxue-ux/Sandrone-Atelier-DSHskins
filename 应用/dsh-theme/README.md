@@ -32,6 +32,8 @@ node test.mjs
 
 发布时应保留默认称呼「旅行者」和空白欢迎语。安装工具在本机安装副本中写入 `name` 和 `greeting`，两项内容必须经过 JSON 序列化。请勿提交带有个人称呼的安装副本。插件运行时使用内嵌的 SVG，不访问网络、不读取聊天记录。
 
-本版适配 DSH 0.2.1-rc.3。插件通过 `ctx.theme.overrideTokens` 设置深浅主题，通过 `conversation.hero.brand.mark` 显示问候语。如已有其他插件占用这个位置，就保留原内容。`shell.overlay` 仅用于挂载样式表。升级 DSH 后，如果只剩配色、看不到人物或问候语，先检查是否有其他插件占用欢迎页，再核对 `theme.css` 中的类名是否仍与新版 DSH 一致。
+本版保留 DSH 0.2.1-rc.3 的主题接口，并适配 DSH 0.3.0-rc.2 的当前令牌与插槽。插件通过 `ctx.theme.overrideTokens` 设置深浅主题，通过 `conversation.hero.brand.mark` 显示问候语。如已有其他插件占用这个位置，就保留原内容。`shell.overlay` 仅用于挂载样式表。升级 DSH 后，如果只剩配色、看不到人物或问候语，先检查是否有其他插件占用欢迎页，再核对 `theme.css` 中的类名是否仍与新版 DSH 一致。
+
+聊天背景色现在也通过 `--dsw-specific-bubble` 主题令牌覆盖，因此 DSH 0.3 更改气泡的 CSS 模块名后仍能保留茶色。0.3 的视觉结构已对照安装包检查；完整实机效果以当前 DSH 中加载后的画面为准。
 
 相关资料见 DSH 的[插件管理器](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.3/packages/client/ui-plugin-manager/README.zh.md)和[主题服务](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-rc.3/packages/client/ui-theme/README.zh.md)。

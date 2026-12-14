@@ -46,7 +46,7 @@ plugin.apply({
 })
 assert(active)
 for (const [key, pair] of Object.entries(palette)) {
-  assert.match(key, /^--dsw-alias-[a-z0-9-]+$/)
+  assert.match(key, /^--dsw-(?:alias|specific)-[a-z0-9-]+$/)
   for (const mode of ['light', 'dark']) assert.match(pair[mode], /^#[\dA-F]{6}([\dA-F]{2})?$/)
 }
 function luminance(hex) {
