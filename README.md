@@ -8,13 +8,14 @@
 
 </div>
 
-> **Fork 魔改版（xingxue-ux）｜纯 DSH 窗口内开场**
+> **Fork 魔改版（xingxue-ux）｜纯 DSH 窗口内开场 + all-in-one**
 >
 > 这个 fork 把上游的蓝金开场动画搬进了 DSH 自己的窗口：**不用 `Sandrone.exe`、不用新建桌面快捷方式、不用改 Codex 配置**。原来的 DSH 图标照常启动，主窗口第一次出现时由客户端插件直接铺上桑多涅与茶会对白，约六秒后淡出，按 Esc 或点右下角即可跳过。
 >
-> - 开场插件：[应用/dsh-opening](应用/dsh-opening/README.md)（`@local/sandrone-opening`，带可直接加载的默认产物与自测）
+> - **推荐一次安装：[应用/dsh-atelier](应用/dsh-atelier/README.md)（all-in-one，`@local/sandrone-atelier`）**：一个插件同时启用窗口内开场、茶会欢迎页、侧栏插画、输入区和茶色深浅配色，安装目录自包含
+> - 只想要开场：[应用/dsh-opening](应用/dsh-opening/README.md)（`@local/sandrone-opening`，带可直接加载的默认产物与自测）
 > - 界面主题：已同步适配 DSH `0.3.0-rc.2`，聊天气泡改用主题令牌染色，无需再依赖 0.2 的 CSS 模块名
-> - 使用方式：在 DSH 的 **插件 → 添加插件** 中分别选择 `应用/dsh-opening`（只要开场）和 `应用/dsh-theme`（要整套茶会界面）；两者均可独立停用
+> - 使用方式：在 DSH 的 **插件 → 添加插件** 中只选择 `应用/dsh-atelier`；如果想自由搭配，则改选 `应用/dsh-opening` 和／或 `应用/dsh-theme`。all-in-one 与两个单功能包不要同时启用
 >
 > 纯插件版只能从 DSH 窗口显示后开始播放；它不再承担“点击图标到窗口出现前”的等待，也不模拟真实的进程启动阶段。下面保留上游原版启动器、Codex 主题与构建说明。
 
