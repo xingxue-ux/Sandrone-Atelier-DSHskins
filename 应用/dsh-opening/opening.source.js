@@ -11,6 +11,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useRef, useState } = React
     const stylesheet = "__OPENING_STYLE__"
     const artwork = "__OPENING_ART__"
+    let hostTheme = null
 
     // The full-colour portrait appears at once, like the upstream live opening:
     // DSH has already loaded the workspace by the time its window is shown.
@@ -58,6 +59,23 @@ window.__ModuleLoader__.load({
       const [scene] = useState(pickScene)
       const [talk, setTalk] = useState({ beat: 0, entered: false, leaving: false })
       const skipRef = useRef(null)
+      const closed = phase === 'closed'
+      const active = phase === 'open'
+
+      // DSH's Windows preload mirrors --dsw-specific-sidebar-fill onto the
+      // native window-controls overlay and reads its glyph color from
+      // --dsw-alias-label-primary. While the opaque opening is up, clear the
+      // fill and use dark ink so the native caption buttons stay readable on
+      // the light artwork. Disposing at fade-out restores the host chrome.
+      useEffect(() => {
+        if (!active || typeof hostTheme?.overrideTokens !== 'function') return
+        const clear = { light: 'rgba(0, 0, 0, 0)', dark: 'rgba(0, 0, 0, 0)' }
+        const ink = { light: '#493432', dark: '#493432' }
+        return hostTheme.overrideTokens(source + '.titlebar', {
+          '--dsw-specific-sidebar-fill': clear,
+          '--dsw-alias-label-primary': ink
+        })
+      }, [active])
 
       // Auto-dismiss and its fade. Pressing Esc or the button moves the same
       // state machine to "leaving", so the two paths cannot double-close.
@@ -134,7 +152,7 @@ window.__ModuleLoader__.load({
         }
       }, [phase, scene])
 
-      if (phase === 'closed') return null
+      if (closed) return null
 
       const lines = teaTalk[scene][talk.beat]
       return h(React.Fragment, null,
@@ -200,8 +218,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots'],
+      inject: ['theme', 'slots'],
       apply(ctx) {
+        hostTheme = ctx.theme ?? null
         ctx.slots.inject(overlaySlot, () => {
           try {
             return ctx.slots.register({

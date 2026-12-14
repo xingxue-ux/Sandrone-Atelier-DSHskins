@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Sandrone · In-window opening",
-    "description": "Plays the blue-and-gold tea-party opening inside DSH's own window, with clockwork, steam and tea-table dialogue. It fades after about six seconds; press Esc to skip. No external launcher is needed."
+    "description": "Plays the blue-and-gold tea-party opening inside DSH's own window, with clockwork, steam and tea-table dialogue. On Windows the native titlebar fill turns transparent during the opening and restores afterward. It fades after about six seconds; press Esc to skip. No external launcher is needed."
   }
 }

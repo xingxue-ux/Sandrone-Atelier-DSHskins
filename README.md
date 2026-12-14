@@ -10,7 +10,7 @@
 
 > **Fork 魔改版（xingxue-ux）｜纯 DSH 窗口内开场 + all-in-one**
 >
-> 这个 fork 把上游的蓝金开场动画搬进了 DSH 自己的窗口：**不用 `Sandrone.exe`、不用新建桌面快捷方式、不用改 Codex 配置**。原来的 DSH 图标照常启动，主窗口第一次出现时由客户端插件直接铺上桑多涅与茶会对白，约六秒后淡出，按 Esc 或点右下角即可跳过。
+> 这个 fork 把上游的蓝金开场动画搬进了 DSH 自己的窗口：**不用 `Sandrone.exe`、不用新建桌面快捷方式、不用改 Codex 配置**。原来的 DSH 图标照常启动，主窗口第一次出现时由客户端插件直接铺上桑多涅与茶会对白，约六秒后淡出，按 Esc 或点右下角即可跳过。Windows 上开场期间还会把原生标题栏底色同步成透明，并保留清晰可见的深色窗口按钮；右上角不再露出深色方块，淡出开始即恢复。
 >
 > - **推荐一次安装：[应用/dsh-atelier](应用/dsh-atelier/README.md)（all-in-one，`@local/sandrone-atelier`）**：一个插件同时启用窗口内开场、茶会欢迎页、侧栏插画、输入区和茶色深浅配色，安装目录自包含
 > - 只想要开场：[应用/dsh-opening](应用/dsh-opening/README.md)（`@local/sandrone-opening`，带可直接加载的默认产物与自测）

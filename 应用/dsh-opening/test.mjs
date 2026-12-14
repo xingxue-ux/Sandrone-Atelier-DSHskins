@@ -178,12 +178,20 @@ function mountOpening(code) {
     required.push(id)
     return hooks.React
   })
-  assert.deepEqual([...plugin.inject], ['slots'])
+  assert.deepEqual([...plugin.inject], ['theme', 'slots'])
   assert.deepEqual(required, ['react'])
   let slot
   let injected
   const disposers = []
+  const chromeLayers = []
   plugin.apply({
+    theme: {
+      overrideTokens(source, tokens) {
+        const layer = { source, tokens, active: true }
+        chromeLayers.push(layer)
+        return () => { layer.active = false }
+      }
+    },
     slots: {
       inject(name, start) {
         injected = name
@@ -206,6 +214,7 @@ function mountOpening(code) {
     listeners,
     focusLog: hooks.focusLog,
     hostControl,
+    chromeLayers,
     slot,
     Fragment: hooks.Fragment,
     render() { return hooks.render(slot.component) },
@@ -255,6 +264,13 @@ function partsOf(tree, app) {
   assert(app.clock.pending >= 2)
   assert.deepEqual(app.focusLog, ['snd-open-skip'])
   assert.equal(app.hostControl.focused, 0)
+  assert.equal(app.chromeLayers.length, 1)
+  assert.equal(app.chromeLayers[0].source, '@local/sandrone-opening.titlebar')
+  assert.equal(app.chromeLayers[0].active, true)
+  assert.equal(app.chromeLayers[0].tokens['--dsw-specific-sidebar-fill'].light, 'rgba(0, 0, 0, 0)')
+  assert.equal(app.chromeLayers[0].tokens['--dsw-specific-sidebar-fill'].dark, 'rgba(0, 0, 0, 0)')
+  assert.equal(app.chromeLayers[0].tokens['--dsw-alias-label-primary'].light, '#493432')
+  assert.equal(app.chromeLayers[0].tokens['--dsw-alias-label-primary'].dark, '#493432')
 
   app.clock.advance(359)
   tree = app.render()
@@ -286,9 +302,11 @@ function partsOf(tree, app) {
   assert.equal(app.listeners.size, 0)
   assert.equal(app.hostControl.focused, 1, 'Focus returns to the host element')
   assert.equal(app.clock.pending, 1)
+  assert.equal(app.chromeLayers[0].active, false, 'Fade-out immediately restores titlebar fill and glyph color')
   app.clock.advance(280)
   assert.equal(app.render(), null)
   assert.equal(app.clock.pending, 0)
+  assert.equal(app.chromeLayers[0].active, false, 'Closing restores the native titlebar fill')
   assert.equal(app.render(), null, 'The opening stays closed for this window launch')
   app.unmount()
   app.dispose()
@@ -311,6 +329,7 @@ function partsOf(tree, app) {
   assert.equal(app.listeners.size, 0)
   app.clock.advance(280)
   assert.equal(app.render(), null)
+  assert.equal(app.chromeLayers[0].active, false)
   app.unmount()
   app.dispose()
 }
@@ -343,6 +362,7 @@ function partsOf(tree, app) {
   app.unmount()
   assert.equal(app.clock.pending, 0)
   assert.equal(app.listeners.size, 0)
+  assert.equal(app.chromeLayers[0].active, false)
   app.dispose()
 }
 
@@ -362,4 +382,4 @@ function partsOf(tree, app) {
   app.dispose()
 }
 
-console.log('OK: pure Client bundle, embedded local artwork, modal overlay and focus trap, two-beat dialogue, auto fade, Esc/button skip, cleanup.')
+console.log('OK: pure Client bundle, embedded local artwork, transparent titlebar during opening, modal overlay and focus trap, two-beat dialogue, auto fade, Esc/button skip, cleanup.')
