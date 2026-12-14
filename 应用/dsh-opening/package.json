@@ -1,6 +1,6 @@
 {
   "name": "@local/sandrone-opening",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "桑多涅 · 午后茶歇的 DSH 窗口内开场动画，无需外部启动器。",
   "type": "module",

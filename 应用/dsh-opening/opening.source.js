@@ -11,15 +11,20 @@ window.__ModuleLoader__.load({
     const { useEffect, useRef, useState } = React
     const stylesheet = "__OPENING_STYLE__"
     const artwork = "__OPENING_ART__"
+    const poster = "__OPENING_POSTER__"
     let hostTheme = null
 
-    // The full-colour portrait appears at once, like the upstream live opening:
-    // DSH has already loaded the workspace by the time its window is shown.
-    // Gears, ribbons, vapour, and her eyes keep moving while the tea is served.
+    // The full-colour poster covers the window at once. Motion waits until the
+    // main thread has stayed idle through one short dwell, so DSH's plugin
+    // loading and first workspace render do not stutter the opening.
     const SHOW_MS = 6200
     const FADE_MS = 280
     const BEAT_GAP_MS = 165
     const FIRST_LINE_DELAY_MS = 360
+    const QUIET_DWELL_MS = 280
+    const IDLE_TIMEOUT_MS = 350
+    const WARMUP_MAX_MS = 3000
+    const FALLBACK_IDLE_MS = 32
 
     // Sixteen original two-beat vignettes, copied verbatim from the upstream
     // opening. A random scene is drawn for this launch, then both beats play.
@@ -58,6 +63,7 @@ window.__ModuleLoader__.load({
       const [phase, setPhase] = useState(() => finished ? 'closed' : 'open')
       const [scene] = useState(pickScene)
       const [talk, setTalk] = useState({ beat: 0, entered: false, leaving: false })
+      const [ready, setReady] = useState(false)
       const skipRef = useRef(null)
       const closed = phase === 'closed'
       const active = phase === 'open'
@@ -80,7 +86,7 @@ window.__ModuleLoader__.load({
       // Auto-dismiss and its fade. Pressing Esc or the button moves the same
       // state machine to "leaving", so the two paths cannot double-close.
       useEffect(() => {
-        if (phase === 'open') {
+        if (phase === 'open' && ready) {
           const timer = setTimeout(() => setPhase('leaving'), SHOW_MS)
           return () => clearTimeout(timer)
         }
@@ -91,7 +97,57 @@ window.__ModuleLoader__.load({
           }, FADE_MS)
           return () => clearTimeout(timer)
         }
-      }, [phase])
+      }, [phase, ready])
+
+      // Show the closed-eyed poster immediately, then let the main thread
+      // settle before swapping in the animated SVG and starting the dialogue.
+      // Two idle callbacks around a quiet dwell catch both a blocked boot and
+      // plugin work that only yields between chunks. The deadline is a safety
+      // net for environments where idle callbacks are starved.
+      useEffect(() => {
+        if (phase !== 'open' || ready) return
+        let cancelled = false
+        let cancelCurrent = () => {}
+        let dwell = 0
+        const requestIdle = callback => {
+          if (typeof requestIdleCallback === 'function') {
+            const handle = requestIdleCallback(callback, { timeout: IDLE_TIMEOUT_MS })
+            return () => {
+              if (typeof cancelIdleCallback === 'function') cancelIdleCallback(handle)
+            }
+          }
+          const handle = setTimeout(() => callback({
+            didTimeout: false,
+            timeRemaining: () => 50
+          }), FALLBACK_IDLE_MS)
+          return () => clearTimeout(handle)
+        }
+        const waitForSettledIdle = () => {
+          cancelCurrent = requestIdle(deadline => {
+            if (cancelled) return
+            if (deadline && deadline.didTimeout) {
+              waitForSettledIdle()
+              return
+            }
+            setReady(true)
+          })
+        }
+        cancelCurrent = requestIdle(() => {
+          if (cancelled) return
+          dwell = setTimeout(() => {
+            if (!cancelled) waitForSettledIdle()
+          }, QUIET_DWELL_MS)
+        })
+        const deadline = setTimeout(() => {
+          if (!cancelled) setReady(true)
+        }, WARMUP_MAX_MS)
+        return () => {
+          cancelled = true
+          cancelCurrent()
+          clearTimeout(dwell)
+          clearTimeout(deadline)
+        }
+      }, [phase, ready])
 
       // Escape dismisses the overlay. Tab cycles on the only control inside
       // this modal so keyboard focus never reaches the host underneath. The
@@ -130,7 +186,7 @@ window.__ModuleLoader__.load({
       // opening's fade instead of leaving a silent gap. Timers belong to this
       // effect and are disposed on skip or unmount.
       useEffect(() => {
-        if (phase !== 'open') return
+        if (phase !== 'open' || !ready) return
         let cancelled = false
         let timer = 0
         const showBeat = beat => {
@@ -150,7 +206,7 @@ window.__ModuleLoader__.load({
           cancelled = true
           clearTimeout(timer)
         }
-      }, [phase, scene])
+      }, [phase, ready, scene])
 
       if (closed) return null
 
@@ -162,6 +218,7 @@ window.__ModuleLoader__.load({
           className: 'snd-open',
           'data-sandrone-opening': source,
           'data-leaving': phase === 'leaving' ? 'true' : 'false',
+          'data-ready': ready ? 'true' : 'false',
           role: 'dialog',
           'aria-modal': 'true',
           'aria-label': '桑多涅的午后茶歇开场动画',
@@ -171,7 +228,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'snd-open-film' },
             h('img', {
               className: 'snd-open-art',
-              src: artwork,
+              src: ready ? artwork : poster,
               alt: '',
               draggable: false,
               'aria-hidden': 'true'

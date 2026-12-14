@@ -29,7 +29,7 @@ for (const lang of ['en', 'zh']) {
 }
 assert.match(read('icon.svg'), /^<svg[\s>]/)
 
-assert(!compiled.includes('"__OPENING_STYLE__"') && !compiled.includes('"__OPENING_ART__"'))
+assert(!compiled.includes('"__OPENING_STYLE__"') && !compiled.includes('"__OPENING_ART__"') && !compiled.includes('"__OPENING_POSTER__"'))
 for (const term of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'eval(', 'new Function', 'innerHTML', 'document.write']) {
   assert(!compiled.includes(term), 'unexpected side-effecting token: ' + term)
 }
@@ -40,6 +40,12 @@ assert(artwork.startsWith('<svg class="dsh"'))
 assert(artwork.includes('viewBox="0 0 1600 900"'))
 assert(artwork.includes('@keyframes blueOrbit'))
 assert(!/<(?:script|foreignObject|image|iframe)\b/i.test(artwork))
+const embeddedPoster = compiled.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/)
+assert(embeddedPoster, 'The generated bundle must embed the lightweight poster')
+const poster = Buffer.from(embeddedPoster[1], 'base64')
+assert.equal(poster.subarray(0, 4).toString('ascii'), 'RIFF')
+assert.equal(poster.subarray(8, 12).toString('ascii'), 'WEBP')
+assert(poster.length > 10_000 && poster.length < 512_000)
 
 function createClock() {
   let now = 0
@@ -158,6 +164,14 @@ function mountOpening(code) {
   }
   const documentStub = { activeElement: hostControl }
   let registration
+  const idleQueue = new Map()
+  let nextIdle = 0
+  const requestIdleCallback = callback => {
+    const id = ++nextIdle
+    idleQueue.set(id, callback)
+    return id
+  }
+  const cancelIdleCallback = id => { idleQueue.delete(id) }
   const windowStub = {
     __ModuleLoader__: { load(value) { registration = value } },
     addEventListener(type, listener) { listeners.set(type, listener) },
@@ -170,6 +184,8 @@ function mountOpening(code) {
     document: documentStub,
     setTimeout: clock.setTimeout,
     clearTimeout: clock.clearTimeout,
+    requestIdleCallback,
+    cancelIdleCallback,
     console
   })
   assert.equal(registration.id, manifest.name)
@@ -215,6 +231,13 @@ function mountOpening(code) {
     focusLog: hooks.focusLog,
     hostControl,
     chromeLayers,
+    idleCount() { return idleQueue.size },
+    flushIdle(deadline = { didTimeout: false, timeRemaining: () => 50 }) {
+      const entry = idleQueue.entries().next().value
+      assert(entry, 'expected a pending idle callback')
+      idleQueue.delete(entry[0])
+      entry[1](deadline)
+    },
     slot,
     Fragment: hooks.Fragment,
     render() { return hooks.render(slot.component) },
@@ -236,7 +259,16 @@ function partsOf(tree, app) {
   return { style, overlay }
 }
 
-// 1. First paint is already covered; the first beat arrives on schedule.
+function passSettledIdle(app) {
+  assert.equal(app.idleCount(), 1)
+  app.flushIdle()
+  app.clock.advance(280)
+  assert.equal(app.idleCount(), 1)
+  app.flushIdle()
+}
+
+// 1. Poster covers the first paint; motion waits for two idle passes around a
+// quiet dwell. A timed-out idle pass retries instead of starting motion.
 {
   const app = mountOpening(compiled)
   assert.equal(app.listeners.size, 0)
@@ -245,13 +277,15 @@ function partsOf(tree, app) {
   assert.equal(overlay.props.role, 'dialog')
   assert.equal(overlay.props['aria-modal'], 'true')
   assert.equal(overlay.props['data-leaving'], 'false')
+  assert.equal(overlay.props['data-ready'], 'false')
   const film = overlay.children[0]
   assert.equal(film.type, 'div')
   assert.equal(film.props.className, 'snd-open-film')
   const art = film.children[0]
   assert.equal(art.type, 'img')
-  assert.match(art.props.src, /^data:image\/svg\+xml;base64,/)
+  assert.match(art.props.src, /^data:image\/webp;base64,/)
   assert.equal(art.props.alt, '')
+  const posterSrc = art.props.src
   const aside = film.children[1]
   assert.equal(aside.props.hidden, true)
   const skip = overlay.children[1]
@@ -261,7 +295,8 @@ function partsOf(tree, app) {
   assert.equal(textOf(skip), '跳过开场Esc')
   assert.equal(app.listeners.size, 1)
   assert.equal(typeof app.listeners.get('keydown'), 'function')
-  assert(app.clock.pending >= 2)
+  assert.equal(app.clock.pending, 1, 'Only the warm-up safety deadline is armed before ready')
+  assert.equal(app.idleCount(), 1)
   assert.deepEqual(app.focusLog, ['snd-open-skip'])
   assert.equal(app.hostControl.focused, 0)
   assert.equal(app.chromeLayers.length, 1)
@@ -272,6 +307,32 @@ function partsOf(tree, app) {
   assert.equal(app.chromeLayers[0].tokens['--dsw-alias-label-primary'].light, '#493432')
   assert.equal(app.chromeLayers[0].tokens['--dsw-alias-label-primary'].dark, '#493432')
 
+  // Even after a dialogue-length wait, the poster stays still until idle.
+  app.clock.advance(359)
+  tree = app.render()
+  assert.equal(partsOf(tree, app).overlay.children[0].children[1].props.hidden, true)
+  assert.equal(app.idleCount(), 1)
+
+  // First idle starts the quiet dwell; a busy second pass is retried.
+  app.flushIdle()
+  assert.equal(app.idleCount(), 0)
+  app.clock.advance(279)
+  assert.equal(app.idleCount(), 0)
+  app.clock.advance(1)
+  assert.equal(app.idleCount(), 1)
+  app.flushIdle({ didTimeout: true, timeRemaining: () => 0 })
+  assert.equal(app.idleCount(), 1, 'A starved idle pass must be retried')
+  tree = app.render()
+  assert.equal(partsOf(tree, app).overlay.props['data-ready'], 'false')
+  app.flushIdle()
+  tree = app.render()
+  ;({ style, overlay } = partsOf(tree, app))
+  assert.equal(overlay.props['data-ready'], 'true')
+  assert.match(overlay.children[0].children[0].props.src, /^data:image\/svg\+xml;base64,/)
+  assert.notEqual(overlay.children[0].children[0].props.src, posterSrc)
+  assert.equal(app.clock.pending, 2, 'Only auto-dismiss and the first dialogue timer remain')
+
+  // Motion and dialogue timers start only now.
   app.clock.advance(359)
   tree = app.render()
   assert.equal(partsOf(tree, app).overlay.children[0].children[1].props.hidden, true)
@@ -312,7 +373,7 @@ function partsOf(tree, app) {
   app.dispose()
 }
 
-// 2. Escape only dismisses the overlay; it never closes DSH or reopens it.
+// 2. Escape during the poster pre-roll cancels idle waiting immediately.
 {
   const app = mountOpening(compiled)
   app.render()
@@ -325,48 +386,58 @@ function partsOf(tree, app) {
   assert.equal(app.hostControl.focused, 0)
   let tree = app.render()
   assert.equal(partsOf(tree, app).overlay.props['data-leaving'], 'true')
+  assert.equal(partsOf(tree, app).overlay.props['data-ready'], 'false')
+  assert.equal(app.idleCount(), 0)
+  assert.equal(app.clock.pending, 1, 'Only the fade timer remains')
   assert.equal(app.hostControl.focused, 1)
   assert.equal(app.listeners.size, 0)
+  assert.equal(app.chromeLayers[0].active, false)
   app.clock.advance(280)
   assert.equal(app.render(), null)
-  assert.equal(app.chromeLayers[0].active, false)
+  assert.equal(app.clock.pending, 0)
   app.unmount()
   app.dispose()
 }
 
-// 3. The visible skip button follows the same fade path.
+// 3. The visible skip button follows the same fade path after motion starts.
 {
   const app = mountOpening(compiled)
+  app.render()
+  passSettledIdle(app)
   app.render()
   app.clock.advance(400)
   let tree = app.render()
   const overlay = partsOf(tree, app).overlay
+  assert.equal(overlay.props['data-ready'], 'true')
   const skip = overlay.children[1]
   assert.equal(skip.props.disabled, false)
   skip.props.onClick()
   tree = app.render()
   assert.equal(partsOf(tree, app).overlay.props['data-leaving'], 'true')
   assert.equal(app.hostControl.focused, 1)
+  assert.equal(app.chromeLayers[0].active, false)
   app.clock.advance(280)
   assert.equal(app.render(), null)
   app.unmount()
   app.dispose()
 }
 
-// 4. Removing the slot or unloading the plugin cancels every owned resource.
+// 4. Unloading during the poster pre-roll cancels idle wait, deadline, listeners.
 {
   const app = mountOpening(compiled)
   app.render()
   assert(app.clock.pending > 0)
+  assert.equal(app.idleCount(), 1)
   assert.equal(app.listeners.size, 1)
   app.unmount()
   assert.equal(app.clock.pending, 0)
+  assert.equal(app.idleCount(), 0)
   assert.equal(app.listeners.size, 0)
   assert.equal(app.chromeLayers[0].active, false)
   app.dispose()
 }
 
-// 5. Tab is trapped on the skip button while the modal is open.
+// 5. Tab is trapped on the skip button even while the poster is showing.
 {
   const app = mountOpening(compiled)
   app.render()
@@ -382,4 +453,18 @@ function partsOf(tree, app) {
   app.dispose()
 }
 
-console.log('OK: pure Client bundle, embedded local artwork, transparent titlebar during opening, modal overlay and focus trap, two-beat dialogue, auto fade, Esc/button skip, cleanup.')
+// 6. Starved idle callbacks cannot leave the poster up forever.
+{
+  const app = mountOpening(compiled)
+  app.render()
+  app.clock.advance(3000)
+  let tree = app.render()
+  assert.equal(partsOf(tree, app).overlay.props['data-ready'], 'true')
+  assert.equal(app.idleCount(), 0)
+  assert.equal(app.clock.pending, 2)
+  app.unmount()
+  assert.equal(app.clock.pending, 0)
+  app.dispose()
+}
+
+console.log('OK: poster pre-roll, idle-settle gate, transparent titlebar, modal overlay and focus trap, two-beat dialogue, auto fade, Esc/button skip, cleanup.')

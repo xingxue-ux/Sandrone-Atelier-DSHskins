@@ -1,6 +1,6 @@
 {
   "name": "@local/sandrone-atelier",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "桑多涅 · 午后茶歇 all-in-one：一个 DSH 插件同时启用窗口内开场与整套茶会界面。",
   "type": "module",
